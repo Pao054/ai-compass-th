@@ -1,4 +1,10 @@
-export type LevelId = 'foundation' | 'practitioner' | 'technical' | 'safety';
+export type LevelId =
+  | 'foundation'
+  | 'practitioner'
+  | 'technical'
+  | 'harness'
+  | 'frontier'
+  | 'safety';
 
 export type SimulatorType =
   | 'ai-layers'
@@ -6,7 +12,9 @@ export type SimulatorType =
   | 'temperature'
   | 'prompt-builder'
   | 'agent-loop'
-  | 'rag-pipeline';
+  | 'rag-pipeline'
+  | 'harness-workbench'
+  | 'evals-judge';
 
 export interface ContentBlock {
   type: 'paragraph' | 'bullets' | 'comparison' | 'callout' | 'example';
@@ -62,7 +70,12 @@ export interface LearningTrack {
 export interface GlossaryTerm {
   term: string;
   thaiName: string;
-  category: 'พื้นฐาน AI' | 'LLM & เทคนิค' | 'การใช้งาน & Agents' | 'ความปลอดภัย & จริยธรรม';
+  category:
+    | 'พื้นฐาน AI'
+    | 'LLM & Inference'
+    | 'การใช้งาน & Agents'
+    | 'Harness & Evals'
+    | 'ความปลอดภัย & Frontier';
   shortDef: string;
   analogy?: string;
   relatedModuleId?: string;

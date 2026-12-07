@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   ArrowRight,
   CheckCircle2,
@@ -11,8 +11,11 @@ import {
   ShieldCheck,
   Terminal,
   Compass,
+  Cpu,
+  Search,
 } from 'lucide-react';
 import { ALL_MODULES, LEARNING_TRACKS, getModulesByTrack } from '../data/curriculum';
+import { GLOSSARY_TERMS } from '../data/glossary';
 import { LevelId } from '../data/types';
 
 interface OverviewViewProps {
@@ -29,22 +32,22 @@ const GOLDEN_RULES = [
   {
     num: '01',
     title: 'AI คือเครื่องจักรความน่าจะเป็น ไม่ใช่สารานุกรมความจริง',
-    desc: 'ทุกคำตอบเกิดจากการคำนวณลำดับคำที่สมเหตุสมผลที่สุด จึงต้องตรวจสอบข้อมูลสำคัญ (กฎหมาย การเงิน การแพทย์) กับแหล่งอ้างอิงจริงเสมอ',
+    desc: 'ทุกคำตอบเกิดจากการคำนวณลำดับคำที่สมเหตุสมผลที่สุด จึงต้องมี Grounding และตรวจสอบข้อมูลสำคัญกับแหล่งอ้างอิงจริงเสมอ',
   },
   {
     num: '02',
-    title: 'คุณภาพคำตอบ = คุณภาพของบริบทที่คุณป้อน',
-    desc: 'ระบุบทบาท บริบท เป้าหมาย รูปแบบผลลัพธ์ และตัวอย่าง (Few-Shot) แทนการพิมพ์คำสั่งสั้นๆ แล้วหวังให้ AI อ่านใจ',
+    title: 'ประสิทธิภาพระบบจริง = ตัวโมเดล (Model) × ระบบครอบ (Harness)',
+    desc: 'โมเดลที่ฉลาดจะทำงานซับซ้อนสำเร็จได้จริง ต้องมี Harness ที่ดีคอยจัดการ Context, เครื่องมือ (ACI), Sandbox และรัน Verification Loop',
   },
   {
     num: '03',
-    title: 'เชื่อมข้อมูลองค์กรด้วย RAG ก่อนคิดทำ Fine-Tuning',
-    desc: 'หากอยากให้ AI ตอบข้อมูลภายในที่อัปเดตสดใหม่ การค้นคืนเอกสารแนบในบริบท (RAG) แม่นยำและประหยัดกว่าการฝึกโมเดลใหม่',
+    title: 'ห้ามปรับระบบ AI โดยไม่มีชุดทดสอบ Evals วัดผล',
+    desc: 'การลองถามเอง 2–3 ข้อ (Vibe Check) มักซ่อนบั๊ก Regression — จงสร้างชุดโจทย์จริงตรวจด้วย Code Assertions คู่กับ LLM-as-a-Judge',
   },
   {
     num: '04',
-    title: 'ปกป้องข้อมูลส่วนบุคคลและกั้น Human-in-the-Loop',
-    desc: 'ไม่ส่งข้อมูลลับขึ้น Public Chat ที่ไม่ได้ตั้งค่าความเป็นส่วนตัว และให้มนุษย์กดอนุมัติทุกการกระทำของ AI Agent ที่ย้อนกลับไม่ได้',
+    title: 'ปกป้องข้อมูลลับ แยก Sandbox และกั้น Human-in-the-Loop',
+    desc: 'ระวังภัย Indirect Prompt Injection เมื่อต่อเครื่องมือภายนอก และให้มนุษย์กดอนุมัติทุกการกระทำของ Agent ที่ย้อนกลับไม่ได้',
   },
 ];
 
@@ -58,6 +61,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
   onResetProgress,
 }) => {
   const [filterTrack, setFilterTrack] = useState<LevelId | 'all'>('all');
+  const [searchQuery, setSearchQuery] = useState('');
 
   const totalModules = ALL_MODULES.length;
   const completedCount = completedModules.length;
@@ -71,6 +75,28 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
     ALL_MODULES.find((m) => m.id === lastModuleId) ||
     ALL_MODULES.find((m) => !completedModules.includes(m.id)) ||
     ALL_MODULES[0];
+
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+
+  const matchingModuleIds = useMemo(() => {
+    if (!normalizedQuery) return null;
+    const set = new Set<string>();
+    for (const mod of ALL_MODULES) {
+      const haystack = [
+        mod.code,
+        mod.title,
+        mod.subtitle,
+        ...mod.keyTakeaways,
+        ...mod.sections.map((s) => s.heading),
+      ]
+        .join(' ')
+        .toLowerCase();
+      if (haystack.includes(normalizedQuery)) {
+        set.add(mod.id);
+      }
+    }
+    return set;
+  }, [normalizedQuery]);
 
   const displayedTracks =
     filterTrack === 'all'
@@ -87,21 +113,24 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
           <div className="lg:col-span-7 space-y-5">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--accent-primary-soft)] text-[var(--accent-primary)] text-xs font-mono font-semibold">
               <Sparkles className="w-3.5 h-3.5" />
-              COMPLETE AI CURRICULUM · 4 TRACKS · 12 INTERACTIVE MODULES
+              COMPLETE 2026 AI CURRICULUM · {LEARNING_TRACKS.length} TRACKS · {totalModules} MODULES
             </div>
 
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[var(--text-primary)] leading-[1.18]">
               ทุกเรื่องที่ควรรู้เกี่ยวกับ{' '}
               <span className="text-[var(--accent-primary)] underline decoration-2 underline-offset-6">
-                AI ยุคใหม่
+                AI & Harness ยุคใหม่
               </span>{' '}
-              ตั้งแต่พื้นฐานสู่เบื้องหลังการทำงานจริง
+              ตั้งแต่พื้นฐานสู่สถาปัตยกรรมใช้งานจริง
             </h1>
 
             <p className="text-base sm:text-lg text-[var(--text-secondary)] leading-relaxed max-w-2xl">
-              เรียนรู้แบบเป็นระบบไม่ต้องงมเอง: เข้าใจความต่างของ AI / ML / GenAI, สั่งงานด้วย Prompt &
-              AI Agents ระดับมืออาชีพ, เปิดฝาเครื่องดู Tokens / Transformers / RAG ไปจนถึงความปลอดภัยและทักษะอนาคต
-              พร้อมห้องทดลองจำลองการทำงานจริงในเบราว์เซอร์
+              ครอบคลุมครบทุกมิติ: พื้นฐาน AI / ML / GenAI, การสั่งงาน Prompt & MCP Agents, เบื้องหลัง
+              Tokens / Transformers / RAG / MoE / Quantization, วิศวกรรม{' '}
+              <strong className="text-[var(--text-primary)]">
+                Agent Harness, Context Engineering, Skills & AI Evals
+              </strong>{' '}
+              ไปจนถึง World Models, Robotics และความปลอดภัย
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -120,7 +149,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-canvas)] hover:bg-[var(--bg-subtle)] text-[var(--text-primary)] font-semibold text-sm sm:text-base transition cursor-pointer"
               >
                 <FlaskConical className="w-4 h-4 text-[var(--accent-teal)]" />
-                ลองเล่นห้องทดลอง AI Lab (6 การทดลอง)
+                ห้องทดลอง AI Lab (8 การทดลอง)
               </button>
             </div>
           </div>
@@ -177,7 +206,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 <div className="p-2.5 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)]">
                   <div className="text-xs text-[var(--text-muted)]">Interactive Labs</div>
                   <div className="text-sm font-bold font-mono text-[var(--accent-primary)] mt-0.5">
-                    6 ห้องทดลอง
+                    8 ห้องทดลอง
                   </div>
                 </div>
                 <div className="p-2.5 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)]">
@@ -187,7 +216,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                     onClick={onOpenGlossary}
                     className="text-sm font-bold font-mono text-[var(--accent-teal)] hover:underline mt-0.5 cursor-pointer"
                   >
-                    28 คำสำคัญ →
+                    {GLOSSARY_TERMS.length} คำสำคัญ →
                   </button>
                 </div>
               </div>
@@ -196,8 +225,8 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         </div>
       </section>
 
-      {/* Quick Role Selector /Persona Guide */}
-      <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      {/* Quick Role Selector / Persona Guide */}
+      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <button
           type="button"
           onClick={() => onOpenModule('mod-1-1')}
@@ -209,9 +238,9 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             </span>
             <Compass className="w-4 h-4 text-[var(--text-muted)] group-hover:text-[var(--accent-primary)]" />
           </div>
-          <h3 className="font-bold text-base text-[var(--text-primary)]">มือใหม่อยากเข้าใจภาพรวมทั้งหมด</h3>
+          <h3 className="font-bold text-base text-[var(--text-primary)]">มือใหม่อยากเข้าใจภาพรวม</h3>
           <p className="text-xs text-[var(--text-secondary)] mt-1 leading-relaxed">
-            เริ่มที่ Track 01 เพื่อจัดระเบียบพื้นฐาน AI / ML / GenAI แล้วไล่เรียงตามลำดับจนครบ
+            เริ่มที่ Track 01 ปูรากฐาน AI / ML / GenAI และวิธีที่โมเดลเรียนรู้จากข้อมูล
           </p>
         </button>
 
@@ -222,13 +251,13 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         >
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs font-mono px-2.5 py-0.5 rounded-full bg-[var(--accent-teal-soft)] text-[var(--accent-teal)] font-semibold">
-              เน้นใช้งานจริงทันที
+              ใช้งานจริงทันที
             </span>
             <BookOpen className="w-4 h-4 text-[var(--text-muted)] group-hover:text-[var(--accent-teal)]" />
           </div>
-          <h3 className="font-bold text-base text-[var(--text-primary)]">คนทำงานอยากสั่ง AI & Agents ให้เก่งขึ้น</h3>
+          <h3 className="font-bold text-base text-[var(--text-primary)]">คนทำงานสาย Prompt & Agents</h3>
           <p className="text-xs text-[var(--text-secondary)] mt-1 leading-relaxed">
-            กระโดดไป Track 02 เพื่อฝึกสูตร Prompt RCTF, วงจร AI Agents และ Track 04 เรื่องข้อควรระวัง
+            เริ่มที่ Track 02 ฝึกโครงสร้าง Prompt RCTF, MCP และประยุกต์เข้ากับสายงาน
           </p>
         </button>
 
@@ -239,63 +268,99 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         >
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs font-mono px-2.5 py-0.5 rounded-full bg-[var(--accent-amber-soft)] text-[var(--accent-amber)] font-semibold">
-              สาย Builder / Dev
+              เบื้องหลัง LLM
             </span>
             <Terminal className="w-4 h-4 text-[var(--text-muted)] group-hover:text-[var(--accent-amber)]" />
           </div>
-          <h3 className="font-bold text-base text-[var(--text-primary)]">อยากเข้าใจเบื้องหลัง LLM, Tokens & RAG</h3>
+          <h3 className="font-bold text-base text-[var(--text-primary)]">เจาะลึก Tokens, RAG & MoE</h3>
           <p className="text-xs text-[var(--text-secondary)] mt-1 leading-relaxed">
-            เจาะลึก Track 03 เปิดฝาเครื่องดู Tokenization, Self-Attention, Temperature และการเชื่อมข้อมูลองค์กร
+            เปิดฝาเครื่องที่ Track 03 ดูกลไก Transformer, RAG, Quantization และ Prompt Caching
+          </p>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onOpenModule('mod-4-1')}
+          className="text-left p-5 rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)] hover:border-[var(--accent-primary)] transition group cursor-pointer"
+        >
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-xs font-mono px-2.5 py-0.5 rounded-full bg-[var(--accent-primary-soft)] text-[var(--accent-primary)] font-semibold">
+              ไฮไลต์ยุค 2026
+            </span>
+            <Cpu className="w-4 h-4 text-[var(--text-muted)] group-hover:text-[var(--accent-primary)]" />
+          </div>
+          <h3 className="font-bold text-base text-[var(--text-primary)]">วิศวกรรม Harness, Skills & Evals</h3>
+          <p className="text-xs text-[var(--text-secondary)] mt-1 leading-relaxed">
+            กระโดดไป Track 04 เจาะระบบครอบเอเจนต์, Context Engineering, Subagents และการวัดผลจริง
           </p>
         </button>
       </section>
 
       {/* Curriculum Roadmap Section */}
       <section className="space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
           <div>
             <div className="text-xs font-mono uppercase tracking-wider text-[var(--accent-primary)] font-semibold">
               STRUCTURED LEARNING PATH
             </div>
             <h2 className="text-2xl sm:text-3xl font-bold text-[var(--text-primary)] mt-1">
-              หลักสูตรครบทั้ง 4 ระดับ (12 บทเรียนหลัก)
+              หลักสูตรครบทั้ง {LEARNING_TRACKS.length} ระดับ ({totalModules} บทเรียนหลัก)
             </h2>
           </div>
 
-          {/* Track Filter Pills */}
-          <div className="flex flex-wrap gap-1.5">
-            <button
-              type="button"
-              onClick={() => setFilterTrack('all')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer ${
-                filterTrack === 'all'
-                  ? 'bg-[var(--text-primary)] text-[var(--bg-canvas)] border-[var(--text-primary)]'
-                  : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)]'
-              }`}
-            >
-              ทั้งหมด (12)
-            </button>
-            {LEARNING_TRACKS.map((t) => (
+          <div className="flex flex-col sm:flex-row gap-2.5 sm:items-center">
+            <div className="relative min-w-64">
+              <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="ค้นหาบทเรียน เช่น Harness, Evals, MoE, RAG..."
+                className="w-full pl-9 pr-3 py-1.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-strong)] text-xs text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
+              />
+            </div>
+
+            {/* Track Filter Pills */}
+            <div className="flex flex-wrap gap-1.5">
               <button
-                key={t.id}
                 type="button"
-                onClick={() => setFilterTrack(t.id)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer ${
-                  filterTrack === t.id
-                    ? 'bg-[var(--accent-primary)] text-white border-[var(--accent-primary)]'
+                onClick={() => setFilterTrack('all')}
+                className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer ${
+                  filterTrack === 'all'
+                    ? 'bg-[var(--text-primary)] text-[var(--bg-canvas)] border-[var(--text-primary)]'
                     : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)]'
                 }`}
               >
-                Track {t.number}
+                ทั้งหมด ({totalModules})
               </button>
-            ))}
+              {LEARNING_TRACKS.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setFilterTrack(t.id)}
+                  className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer ${
+                    filterTrack === t.id
+                      ? 'bg-[var(--accent-primary)] text-white border-[var(--accent-primary)]'
+                      : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)]'
+                  }`}
+                >
+                  Track {t.number}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 
         <div className="space-y-8">
           {displayedTracks.map((track) => {
-            const modules = getModulesByTrack(track.id);
-            const trackDone = modules.filter((m) => completedModules.includes(m.id)).length;
+            const allTrackModules = getModulesByTrack(track.id);
+            const modules = matchingModuleIds
+              ? allTrackModules.filter((m) => matchingModuleIds.has(m.id))
+              : allTrackModules;
+
+            if (modules.length === 0) return null;
+
+            const trackDone = allTrackModules.filter((m) => completedModules.includes(m.id)).length;
 
             return (
               <div
@@ -304,7 +369,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               >
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 border-b border-[var(--border-subtle)]">
                   <div className="space-y-1">
-                    <div className="flex items-center gap-2.5">
+                    <div className="flex items-center gap-2.5 flex-wrap">
                       <span className="font-mono text-xs font-bold px-2.5 py-1 rounded-md bg-[var(--bg-subtle)] text-[var(--accent-primary)] border border-[var(--border-strong)]">
                         TRACK {track.number}
                       </span>
@@ -320,11 +385,15 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
 
                   <div className="shrink-0 flex items-center gap-2 text-xs font-mono px-3 py-1.5 rounded-full bg-[var(--bg-subtle)] text-[var(--text-primary)] self-start md:self-center">
                     <CheckCircle2 className="w-3.5 h-3.5 text-[var(--accent-teal)]" />
-                    สำเร็จ {trackDone}/{modules.length} บท
+                    สำเร็จ {trackDone}/{allTrackModules.length} บท
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div
+                  className={`grid grid-cols-1 ${
+                    modules.length === 4 ? 'md:grid-cols-2 lg:grid-cols-4' : 'md:grid-cols-3'
+                  } gap-4`}
+                >
                   {modules.map((mod) => {
                     const isDone = completedModules.includes(mod.id);
                     const score = quizScores[mod.id];
@@ -388,6 +457,19 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               </div>
             );
           })}
+
+          {matchingModuleIds && matchingModuleIds.size === 0 && (
+            <div className="p-10 text-center rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-sm text-[var(--text-muted)]">
+              ไม่พบบทเรียนที่ตรงกับคำว่า “{searchQuery}” — ลองค้นในหน้า{' '}
+              <button
+                type="button"
+                onClick={onOpenGlossary}
+                className="text-[var(--accent-primary)] font-semibold underline cursor-pointer"
+              >
+                คลังคำศัพท์ AI ({GLOSSARY_TERMS.length} คำ)
+              </button>
+            </div>
+          )}
         </div>
       </section>
 
@@ -395,7 +477,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
       <section className="rounded-3xl border border-[var(--border-strong)] bg-[var(--bg-subtle)] p-6 sm:p-9 space-y-6">
         <div className="flex items-center gap-2 text-xs font-mono font-semibold text-[var(--accent-teal)]">
           <ShieldCheck className="w-4 h-4" />
-          CORE AI LITERACY · 4 กฎเหล็กที่ควรจำขึ้นใจในยุค AI
+          CORE AI & HARNESS PRINCIPLES · 4 กฎเหล็กที่คนทำงานยุค AI ควรจำขึ้นใจ
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {GOLDEN_RULES.map((rule) => (

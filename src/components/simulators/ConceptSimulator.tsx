@@ -3,6 +3,7 @@ import { FlaskConical } from 'lucide-react';
 import { SimulatorType } from '../../data/types';
 import { AILayersSimulator, TokenizerSimulator, TemperatureSimulator } from './SimulatorsPart1';
 import { PromptBuilderSimulator, AgentLoopSimulator, RagPipelineSimulator } from './SimulatorsPart2';
+import { HarnessWorkbenchSimulator, EvalsJudgeSimulator } from './SimulatorsPart3';
 
 export const SIMULATOR_META: Record<
   SimulatorType,
@@ -38,6 +39,16 @@ export const SIMULATOR_META: Record<
     subtitle: 'เห็นภาพชัดเจนว่าการค้นคืนเอกสารจริงมาแนบในบริบทช่วยแก้ปัญหา AI มั่วข้อมูลได้อย่างไร',
     badge: 'LAB 06 · RAG ARCHITECTURE',
   },
+  'harness-workbench': {
+    title: 'ห้องทดลองประกอบร่าง Agent Harness (Model เดิม แต่เปลี่ยน Harness)',
+    subtitle: 'ลองเปิด/ปิดเครื่องมือ ACI, Verification Loop, Skills, Context Compaction และ Sandbox แล้วดูอัตราทำงานสำเร็จเปลี่ยนทันที',
+    badge: 'LAB 07 · HARNESS ENGINEERING',
+  },
+  'evals-judge': {
+    title: 'จำลองระบบทดสอบ AI Evals & Regression Scorecard',
+    subtitle: 'เปรียบเทียบระบบ 3 เวอร์ชันด้วย Code Graders + LLM-as-a-Judge เพื่อดูว่าทำไม Vibe Check แค่ข้อเดียวถึงอันตราย',
+    badge: 'LAB 08 · AI EVALS & QA',
+  },
 };
 
 export const ConceptSimulator: React.FC<{ type: SimulatorType }> = ({ type }) => {
@@ -62,6 +73,8 @@ export const ConceptSimulator: React.FC<{ type: SimulatorType }> = ({ type }) =>
       {type === 'prompt-builder' && <PromptBuilderSimulator />}
       {type === 'agent-loop' && <AgentLoopSimulator />}
       {type === 'rag-pipeline' && <RagPipelineSimulator />}
+      {type === 'harness-workbench' && <HarnessWorkbenchSimulator />}
+      {type === 'evals-judge' && <EvalsJudgeSimulator />}
     </section>
   );
 };
