@@ -9,7 +9,7 @@
     "lint": "tsc --noEmit",
     "preview": "vite preview",
     "predeploy": "npm run build",
-    "deploy": "gh-pages -d dist"
+    "deploy": "gh-pages -d dist --dotfiles -u \"Pao054 <paojam5@gmail.com>\""
   },
   "dependencies": {
     "lucide-react": "^0.469.0",
