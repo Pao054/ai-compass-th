@@ -13,6 +13,8 @@ import {
   ListChecks,
   Menu,
   X,
+  ExternalLink,
+  BookMarked,
 } from 'lucide-react';
 import {
   LEARNING_TRACKS,
@@ -20,6 +22,7 @@ import {
   getModuleById,
   getModulesByTrack,
 } from '../data/curriculum';
+import { FURTHER_READING } from '../data/furtherReading';
 import { ContentBlock } from '../data/types';
 import { ConceptSimulator } from './simulators/ConceptSimulator';
 import { QuizCard } from './QuizCard';
@@ -192,6 +195,7 @@ export const LessonView: React.FC<LessonViewProps> = ({
   const track = LEARNING_TRACKS.find((t) => t.id === module.trackId);
   const { prev, next } = getAdjacentModules(module.id);
   const isCompleted = completedModules.includes(module.id);
+  const readings = FURTHER_READING[module.id] ?? [];
 
   const handleSelectLesson = (id: string) => {
     onSelectModule(id);
@@ -365,6 +369,40 @@ export const LessonView: React.FC<LessonViewProps> = ({
           savedScore={quizScores[module.id]}
           onCompleteQuiz={(score) => onSaveQuizScore(module.id, score)}
         />
+
+        {/* Further Reading & Primary Sources */}
+        {readings.length > 0 && (
+          <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 sm:p-7 space-y-4 shadow-[var(--shadow-card)]">
+            <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider font-bold text-[var(--accent-teal)]">
+              <BookMarked className="w-4 h-4" />
+              FURTHER READING · แหล่งอ่านต่อและงานวิจัยต้นทาง
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {readings.map((ref) => (
+                <a
+                  key={ref.url}
+                  href={ref.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] hover:border-[var(--accent-primary)] transition group flex flex-col justify-between gap-2"
+                >
+                  <div className="space-y-1">
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="font-bold text-sm text-[var(--text-primary)] group-hover:text-[var(--accent-primary)] leading-snug">
+                        {ref.title}
+                      </span>
+                      <ExternalLink className="w-3.5 h-3.5 text-[var(--text-muted)] shrink-0 mt-0.5" />
+                    </div>
+                    <div className="text-[11px] font-mono text-[var(--accent-teal)]">
+                      {ref.source}
+                    </div>
+                  </div>
+                  <p className="text-xs text-[var(--text-secondary)] leading-relaxed">{ref.note}</p>
+                </a>
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* Prev / Next Navigation */}
         <nav className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">

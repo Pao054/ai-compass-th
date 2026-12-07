@@ -200,6 +200,13 @@ export const HarnessWorkbenchSimulator: React.FC = () => {
       </div>
 
       {/* Live Telemetry Scoreboard */}
+      <div className="p-3 rounded-xl bg-[var(--accent-amber-soft)] border border-[var(--accent-amber)]/40 text-xs text-[var(--text-primary)] flex items-start gap-2">
+        <AlertTriangle className="w-4 h-4 text-[var(--accent-amber)] shrink-0 mt-0.5" />
+        <span>
+          <strong>ตัวเลขสมมติเพื่อการเรียนรู้:</strong> คะแนนด้านล่างกำหนดขึ้นเพื่อแสดง "ทิศทาง" ว่าแต่ละชิ้นส่วนของ Harness ส่งผลอย่างไร
+          ไม่ใช่ผลวัดจริงของโมเดลหรือระบบใด ผลจริงขึ้นกับโมเดล งาน และการออกแบบเครื่องมือ
+        </span>
+      </div>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div className="p-4 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] space-y-1.5">
           <div className="text-xs text-[var(--text-muted)]">อัตราแก้โจทย์สำเร็จจริง (Task Pass Rate)</div>

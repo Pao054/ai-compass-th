@@ -9,14 +9,16 @@ import { ALL_MODULES } from '../data/curriculum';
  * Interactive AI Lab Hub (All 8 Simulators in One Workbench)
  * ========================================================================== */
 const LAB_ITEMS: { type: SimulatorType; shortName: string; relatedModuleId: string }[] = [
-  { type: 'harness-workbench', shortName: '1. Agent Harness Workbench', relatedModuleId: 'mod-4-1' },
-  { type: 'evals-judge', shortName: '2. AI Evals & Regression', relatedModuleId: 'mod-4-4' },
-  { type: 'ai-layers', shortName: '3. ลำดับชั้น AI/ML/GenAI', relatedModuleId: 'mod-1-1' },
-  { type: 'prompt-builder', shortName: '4. ประกอบร่าง Prompt RCTF', relatedModuleId: 'mod-2-1' },
-  { type: 'agent-loop', shortName: '5. วงจรคิด AI Agent', relatedModuleId: 'mod-2-2' },
-  { type: 'tokenizer', shortName: '6. Tokenizer ไทย/อังกฤษ', relatedModuleId: 'mod-3-1' },
-  { type: 'temperature', shortName: '7. Temperature & Sampling', relatedModuleId: 'mod-3-2' },
-  { type: 'rag-pipeline', shortName: '8. ระบบค้นคืนเอกสาร RAG', relatedModuleId: 'mod-3-3' },
+  { type: 'gradient-descent', shortName: '1. Gradient Descent & Loss', relatedModuleId: 'mod-1-4' },
+  { type: 'attention-heatmap', shortName: '2. Transformer Attention', relatedModuleId: 'mod-3-5' },
+  { type: 'harness-workbench', shortName: '3. Agent Harness Workbench', relatedModuleId: 'mod-4-1' },
+  { type: 'evals-judge', shortName: '4. AI Evals & Regression', relatedModuleId: 'mod-4-4' },
+  { type: 'ai-layers', shortName: '5. ลำดับชั้น AI/ML/GenAI', relatedModuleId: 'mod-1-1' },
+  { type: 'prompt-builder', shortName: '6. ประกอบร่าง Prompt RCTF', relatedModuleId: 'mod-2-1' },
+  { type: 'agent-loop', shortName: '7. วงจรคิด AI Agent', relatedModuleId: 'mod-2-2' },
+  { type: 'tokenizer', shortName: '8. Tokenizer ไทย/อังกฤษ', relatedModuleId: 'mod-3-1' },
+  { type: 'temperature', shortName: '9. Temperature & Sampling', relatedModuleId: 'mod-3-2' },
+  { type: 'rag-pipeline', shortName: '10. ระบบค้นคืนเอกสาร RAG', relatedModuleId: 'mod-3-3' },
 ];
 
 export const LabsHubView: React.FC<{ onOpenModule: (moduleId: string) => void }> = ({
@@ -31,7 +33,7 @@ export const LabsHubView: React.FC<{ onOpenModule: (moduleId: string) => void }>
       <header className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 sm:p-9 space-y-3 shadow-[var(--shadow-card)]">
         <div className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold text-[var(--accent-primary)]">
           <FlaskConical className="w-4 h-4" />
-          INTERACTIVE AI WORKBENCH · ห้องทดลองจำลองกลไก AI & HARNESS (8 LABS)
+          INTERACTIVE AI WORKBENCH · ห้องทดลองจำลองกลไก AI & HARNESS (10 LABS)
         </div>
         <h1 className="text-2xl sm:text-3xl font-bold text-[var(--text-primary)]">
           เข้าใจ AI และระบบ Harness ด้วยการลองปรับพารามิเตอร์ด้วยตัวเอง

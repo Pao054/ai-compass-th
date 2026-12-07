@@ -14,7 +14,9 @@ export type SimulatorType =
   | 'agent-loop'
   | 'rag-pipeline'
   | 'harness-workbench'
-  | 'evals-judge';
+  | 'evals-judge'
+  | 'gradient-descent'
+  | 'attention-heatmap';
 
 export interface ContentBlock {
   type: 'paragraph' | 'bullets' | 'comparison' | 'callout' | 'example';

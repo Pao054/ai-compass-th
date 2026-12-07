@@ -5,14 +5,17 @@ import { TRACK_3_MODULES } from './modulesTrack3';
 import { TRACK_4_MODULES } from './modulesTrack4';
 import { TRACK_5_MODULES } from './modulesTrack5';
 import { TRACK_6_MODULES } from './modulesTrack6';
+import { MODULE_1_4, MODULE_3_5 } from './modulesExtra';
 import { LessonModule } from './types';
 
 export { LEARNING_TRACKS };
 
 export const ALL_MODULES: LessonModule[] = [
   ...TRACK_1_MODULES,
+  MODULE_1_4,
   ...TRACK_2_MODULES,
   ...TRACK_3_MODULES,
+  MODULE_3_5,
   ...TRACK_4_MODULES,
   ...TRACK_5_MODULES,
   ...TRACK_6_MODULES,

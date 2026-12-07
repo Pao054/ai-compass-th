@@ -149,7 +149,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-canvas)] hover:bg-[var(--bg-subtle)] text-[var(--text-primary)] font-semibold text-sm sm:text-base transition cursor-pointer"
               >
                 <FlaskConical className="w-4 h-4 text-[var(--accent-teal)]" />
-                ห้องทดลอง AI Lab (8 การทดลอง)
+                ห้องทดลอง AI Lab (10 การทดลอง)
               </button>
             </div>
           </div>
@@ -206,7 +206,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 <div className="p-2.5 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)]">
                   <div className="text-xs text-[var(--text-muted)]">Interactive Labs</div>
                   <div className="text-sm font-bold font-mono text-[var(--accent-primary)] mt-0.5">
-                    8 ห้องทดลอง
+                    10 ห้องทดลอง
                   </div>
                 </div>
                 <div className="p-2.5 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)]">

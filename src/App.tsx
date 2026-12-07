@@ -172,7 +172,7 @@ export const App: React.FC = () => {
             แพลตฟอร์มเรียนรู้พื้นฐาน การใช้งาน และเบื้องหลังเทคโนโลยี AI ครบวงจร
           </div>
           <div className="font-mono">
-            6 Tracks · 20 Modules · 8 Interactive Labs · 60 Quiz Questions
+            6 Tracks · 22 Modules · 10 Interactive Labs · 66 Quiz Questions
           </div>
         </div>
       </footer>

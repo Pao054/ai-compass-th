@@ -4,6 +4,7 @@ import { SimulatorType } from '../../data/types';
 import { AILayersSimulator, TokenizerSimulator, TemperatureSimulator } from './SimulatorsPart1';
 import { PromptBuilderSimulator, AgentLoopSimulator, RagPipelineSimulator } from './SimulatorsPart2';
 import { HarnessWorkbenchSimulator, EvalsJudgeSimulator } from './SimulatorsPart3';
+import { GradientDescentSimulator, AttentionHeatmapSimulator } from './SimulatorsPart4';
 
 export const SIMULATOR_META: Record<
   SimulatorType,
@@ -49,6 +50,16 @@ export const SIMULATOR_META: Record<
     subtitle: 'เปรียบเทียบระบบ 3 เวอร์ชันด้วย Code Graders + LLM-as-a-Judge เพื่อดูว่าทำไม Vibe Check แค่ข้อเดียวถึงอันตราย',
     badge: 'LAB 08 · AI EVALS & QA',
   },
+  'gradient-descent': {
+    title: 'ห้องทดลอง Gradient Descent: ดู Weight ปรับลงตามเส้นโค้ง Loss',
+    subtitle: 'ลองปรับขนาดก้าว (Learning Rate) แล้วกดเดินทีละก้าวเพื่อดูว่าเครื่อง "เรียนรู้" จนความผิดพลาดต่ำลงได้อย่างไร',
+    badge: 'LAB 09 · HOW MACHINES LEARN',
+  },
+  'attention-heatmap': {
+    title: 'ห้องทดลอง Transformer Self-Attention (Query / Key / Value)',
+    subtitle: 'สลับประโยคและ Attention Head เพื่อดูว่าคำสรรพนามดึงความหมายจากคำไหนในประโยค',
+    badge: 'LAB 10 · SELF-ATTENTION',
+  },
 };
 
 export const ConceptSimulator: React.FC<{ type: SimulatorType }> = ({ type }) => {
@@ -75,6 +86,8 @@ export const ConceptSimulator: React.FC<{ type: SimulatorType }> = ({ type }) =>
       {type === 'rag-pipeline' && <RagPipelineSimulator />}
       {type === 'harness-workbench' && <HarnessWorkbenchSimulator />}
       {type === 'evals-judge' && <EvalsJudgeSimulator />}
+      {type === 'gradient-descent' && <GradientDescentSimulator />}
+      {type === 'attention-heatmap' && <AttentionHeatmapSimulator />}
     </section>
   );
 };
