@@ -1,0 +1,100 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #FAF8F4;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #F2EEE7;
+  --bg-elevated: #EAE4DA;
+  --text-primary: #171614;
+  --text-secondary: #4D4942;
+  --text-muted: #7C766C;
+  --border-subtle: #E3DDD3;
+  --border-strong: #C9C1B4;
+  --accent-primary: #D1512D;
+  --accent-primary-hover: #B84220;
+  --accent-primary-soft: rgba(209, 81, 45, 0.11);
+  --accent-teal: #1D6E64;
+  --accent-teal-soft: rgba(29, 110, 100, 0.11);
+  --accent-amber: #B47814;
+  --accent-amber-soft: rgba(180, 120, 20, 0.12);
+  --code-bg: #1D1E1C;
+  --code-fg: #EDE9E2;
+  --shadow-card: 0 1px 2px rgba(23, 22, 20, 0.04), 0 8px 24px -6px rgba(23, 22, 20, 0.06);
+}
+
+.dark {
+  --bg-canvas: #111210;
+  --bg-surface: #181A17;
+  --bg-subtle: #20231F;
+  --bg-elevated: #2A2E29;
+  --text-primary: #EFECE6;
+  --text-secondary: #B8B3A8;
+  --text-muted: #858075;
+  --border-subtle: #2A2D28;
+  --border-strong: #3E433C;
+  --accent-primary: #EB7250;
+  --accent-primary-hover: #F28769;
+  --accent-primary-soft: rgba(235, 114, 80, 0.15);
+  --accent-teal: #49B8AA;
+  --accent-teal-soft: rgba(73, 184, 170, 0.15);
+  --accent-amber: #E5AA42;
+  --accent-amber-soft: rgba(229, 170, 66, 0.15);
+  --code-bg: #0B0C0A;
+  --code-fg: #EFECE6;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 28px -8px rgba(0, 0, 0, 0.45);
+}
+
+@layer base {
+  html {
+    font-family: 'IBM Plex Sans Thai', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: 'Space Grotesk', 'Anuphan', sans-serif;
+    letter-spacing: -0.015em;
+  }
+
+  code, pre, .font-mono {
+    font-family: 'JetBrains Mono', monospace;
+  }
+}
+
+/* Editorial dot-matrix subtle texture */
+.bg-editorial-grid {
+  background-image: radial-gradient(var(--border-strong) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+/* Custom thin scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 9999px;
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-enter {
+  animation: fadeSlideUp 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}

@@ -1,0 +1,67 @@
+import React from 'react';
+import { FlaskConical } from 'lucide-react';
+import { SimulatorType } from '../../data/types';
+import { AILayersSimulator, TokenizerSimulator, TemperatureSimulator } from './SimulatorsPart1';
+import { PromptBuilderSimulator, AgentLoopSimulator, RagPipelineSimulator } from './SimulatorsPart2';
+
+export const SIMULATOR_META: Record<
+  SimulatorType,
+  { title: string; subtitle: string; badge: string }
+> = {
+  'ai-layers': {
+    title: 'สำรวจลำดับชั้น AI → ML → Deep Learning → GenAI',
+    subtitle: 'คลิกที่แต่ละชั้นเพื่อเปรียบเทียบกลไกการทำงานและตัวอย่างใช้งานจริง',
+    badge: 'LAB 01 · MENTAL MODEL',
+  },
+  'prompt-builder': {
+    title: 'ห้องทดลองประกอบร่าง Prompt (RCTF + Few-Shot Builder)',
+    subtitle: 'ลองเปิด/ปิดองค์ประกอบของคำสั่ง แล้วสังเกตความเปลี่ยนแปลงของคำตอบที่ได้จาก AI',
+    badge: 'LAB 02 · PROMPT ENGINEERING',
+  },
+  'agent-loop': {
+    title: 'จำลองวงจรความคิดของ AI Agent (ReAct Execution Trace)',
+    subtitle: 'กดรันทีละสเต็ปเพื่อดูวิธีที่ Agent วางแผน เรียกฐานข้อมูล ตรวจสอบกฎ และส่งคำตอบ',
+    badge: 'LAB 03 · AUTONOMOUS AGENTS',
+  },
+  tokenizer: {
+    title: 'เครื่องมือหั่นคำ Tokenizer ภาษาไทย vs ภาษาอังกฤษ',
+    subtitle: 'พิมพ์ข้อความสดเพื่อดูว่าโมเดลภาษาหั่นประโยคออกเป็นก้อน Token และรหัสตัวเลขอย่างไร',
+    badge: 'LAB 04 · TOKENIZATION',
+  },
+  temperature: {
+    title: 'ทดลองปรับค่า Temperature และการกระจายความน่าจะเป็นของคำถัดไป',
+    subtitle: 'เลื่อนสไลเดอร์เพื่อดูกราฟ Softmax Probability เปลี่ยนแปลงแบบสดๆ แล้วกดสุ่มคำตอบ',
+    badge: 'LAB 05 · NEXT-TOKEN SAMPLING',
+  },
+  'rag-pipeline': {
+    title: 'เปรียบเทียบการตอบคำถามองค์กร: ปิด RAG vs เปิด RAG',
+    subtitle: 'เห็นภาพชัดเจนว่าการค้นคืนเอกสารจริงมาแนบในบริบทช่วยแก้ปัญหา AI มั่วข้อมูลได้อย่างไร',
+    badge: 'LAB 06 · RAG ARCHITECTURE',
+  },
+};
+
+export const ConceptSimulator: React.FC<{ type: SimulatorType }> = ({ type }) => {
+  const meta = SIMULATOR_META[type];
+
+  return (
+    <section className="rounded-2xl border-2 border-[var(--border-strong)] bg-[var(--bg-subtle)]/75 p-5 sm:p-6 space-y-5 shadow-[var(--shadow-card)]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-[var(--border-subtle)]">
+        <div className="space-y-1">
+          <div className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold text-[var(--accent-primary)]">
+            <FlaskConical className="w-3.5 h-3.5" />
+            {meta.badge}
+          </div>
+          <h3 className="text-lg sm:text-xl font-bold text-[var(--text-primary)]">{meta.title}</h3>
+          <p className="text-xs sm:text-sm text-[var(--text-secondary)]">{meta.subtitle}</p>
+        </div>
+      </div>
+
+      {type === 'ai-layers' && <AILayersSimulator />}
+      {type === 'tokenizer' && <TokenizerSimulator />}
+      {type === 'temperature' && <TemperatureSimulator />}
+      {type === 'prompt-builder' && <PromptBuilderSimulator />}
+      {type === 'agent-loop' && <AgentLoopSimulator />}
+      {type === 'rag-pipeline' && <RagPipelineSimulator />}
+    </section>
+  );
+};
