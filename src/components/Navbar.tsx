@@ -1,5 +1,5 @@
 import React from 'react';
-import { Compass, BookOpen, FlaskConical, BookMarked, Sun, Moon, Award } from 'lucide-react';
+import { Compass, BookOpen, FlaskConical, BookMarked, Sun, Moon, Award, Smartphone } from 'lucide-react';
 
 export type ActiveTab = 'overview' | 'lesson' | 'labs' | 'glossary';
 
@@ -8,6 +8,7 @@ interface NavbarProps {
   onSelectTab: (tab: ActiveTab) => void;
   isDark: boolean;
   onToggleTheme: () => void;
+  onOpenSync: () => void;
   completedCount: number;
   totalModules: number;
 }
@@ -17,6 +18,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   onSelectTab,
   isDark,
   onToggleTheme,
+  onOpenSync,
   completedCount,
   totalModules,
 }) => {
@@ -91,6 +93,16 @@ export const Navbar: React.FC<NavbarProps> = ({
                 style={{ width: `${pct}%` }}
               />
             </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onOpenSync}
+            title="ซิงก์หรือย้ายความคืบหน้าไปเครื่องอื่น"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent-primary)] transition cursor-pointer"
+          >
+            <Smartphone className="w-3.5 h-3.5 text-[var(--accent-primary)]" />
+            <span className="hidden lg:inline">ซิงก์ข้ามเครื่อง</span>
           </button>
 
           <button

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -15,6 +15,7 @@ import {
   X,
   ExternalLink,
   BookMarked,
+  Bookmark,
 } from 'lucide-react';
 import {
   LEARNING_TRACKS,
@@ -30,9 +31,13 @@ import { QuizCard } from './QuizCard';
 interface LessonViewProps {
   moduleId: string;
   completedModules: string[];
+  bookmarkedModules: string[];
+  readingProgress: Record<string, number>;
   quizScores: Record<string, number>;
   onSelectModule: (id: string) => void;
   onToggleComplete: (id: string) => void;
+  onToggleBookmark: (id: string) => void;
+  onUpdateReadingProgress: (id: string, pct: number) => void;
   onSaveQuizScore: (moduleId: string, score: number) => void;
   onBackOverview: () => void;
 }
@@ -181,30 +186,111 @@ const RenderContentBlock: React.FC<{ block: ContentBlock }> = ({ block }) => {
 export const LessonView: React.FC<LessonViewProps> = ({
   moduleId,
   completedModules,
+  bookmarkedModules,
+  readingProgress,
   quizScores,
   onSelectModule,
   onToggleComplete,
+  onToggleBookmark,
+  onUpdateReadingProgress,
   onSaveQuizScore,
   onBackOverview,
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [livePct, setLivePct] = useState(readingProgress[moduleId] ?? 0);
+  const [resumedFromPct, setResumedFromPct] = useState<number | null>(null);
+  const lastSavedPctRef = useRef<number>(readingProgress[moduleId] ?? 0);
 
   const module = getModuleById(moduleId);
+
+  // Restore saved reading scroll position when switching to an in-progress module
+  useEffect(() => {
+    const saved = readingProgress[moduleId] ?? 0;
+    lastSavedPctRef.current = saved;
+    setLivePct(saved);
+
+    if (saved >= 8 && saved <= 92) {
+      const timer = window.setTimeout(() => {
+        const docHeight =
+          document.documentElement.scrollHeight - window.innerHeight;
+        if (docHeight > 200) {
+          window.scrollTo({
+            top: Math.round((saved / 100) * docHeight),
+            behavior: 'smooth',
+          });
+          setResumedFromPct(saved);
+          window.setTimeout(() => setResumedFromPct(null), 3500);
+        }
+      }, 120);
+      return () => window.clearTimeout(timer);
+    } else {
+      setResumedFromPct(null);
+      window.scrollTo({ top: 0 });
+    }
+    // Only run on module switch
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [moduleId]);
+
+  // Track scroll progress smoothly and persist when changed meaningfully
+  useEffect(() => {
+    let rafId = 0;
+    const handleScroll = () => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = 0;
+        const docHeight =
+          document.documentElement.scrollHeight - window.innerHeight;
+        if (docHeight <= 100) return;
+        const pct = Math.max(
+          0,
+          Math.min(100, Math.round((window.scrollY / docHeight) * 100))
+        );
+        setLivePct(pct);
+        if (Math.abs(pct - lastSavedPctRef.current) >= 4 || pct >= 96) {
+          lastSavedPctRef.current = pct;
+          onUpdateReadingProgress(moduleId, pct);
+        }
+      });
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, [moduleId, onUpdateReadingProgress]);
+
   if (!module) return null;
 
   const track = LEARNING_TRACKS.find((t) => t.id === module.trackId);
   const { prev, next } = getAdjacentModules(module.id);
   const isCompleted = completedModules.includes(module.id);
+  const isBookmarked = bookmarkedModules.includes(module.id);
   const readings = FURTHER_READING[module.id] ?? [];
 
   const handleSelectLesson = (id: string) => {
     onSelectModule(id);
     setMobileMenuOpen(false);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 pb-16">
+    <>
+      {/* Live Thin Reading Progress Bar */}
+      <div className="fixed top-16 left-0 right-0 z-30 h-1 bg-[var(--border-subtle)]/60 pointer-events-none">
+        <div
+          className="h-full bg-[var(--accent-primary)] transition-all duration-150"
+          style={{ width: `${livePct}%` }}
+        />
+      </div>
+
+      {resumedFromPct !== null && (
+        <div className="fixed bottom-5 right-5 z-40 px-4 py-2.5 rounded-xl bg-[var(--text-primary)] text-[var(--bg-canvas)] text-xs font-semibold shadow-lg animate-enter flex items-center gap-2">
+          <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+          กลับมาที่ตำแหน่งเดิมของคุณ (~{resumedFromPct}%)
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 pb-16">
       {/* Mobile Syllabus Drawer Toggle */}
       <div className="lg:hidden flex items-center justify-between gap-2">
         <button
@@ -250,26 +336,41 @@ export const LessonView: React.FC<LessonViewProps> = ({
                   {mods.map((m) => {
                     const active = m.id === module.id;
                     const done = completedModules.includes(m.id);
+                    const pct = readingProgress[m.id] ?? 0;
+                    const inProg = !done && pct >= 5;
+                    const bookmarked = bookmarkedModules.includes(m.id);
                     return (
                       <button
                         key={m.id}
                         type="button"
                         onClick={() => handleSelectLesson(m.id)}
-                        className={`w-full text-left px-2.5 py-2 rounded-xl text-xs flex items-start gap-2 transition cursor-pointer ${
+                        className={`w-full text-left px-2.5 py-2 rounded-xl text-xs flex items-start justify-between gap-1.5 transition cursor-pointer ${
                           active
                             ? 'bg-[var(--accent-primary-soft)] text-[var(--accent-primary)] font-bold'
                             : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]'
                         }`}
                       >
-                        {done ? (
-                          <CheckCircle2 className="w-3.5 h-3.5 text-[var(--accent-teal)] shrink-0 mt-0.5" />
-                        ) : (
-                          <Circle className="w-3.5 h-3.5 opacity-40 shrink-0 mt-0.5" />
-                        )}
-                        <span className="leading-snug">
-                          <span className="font-mono mr-1">{m.code}</span>
-                          {m.title}
+                        <span className="flex items-start gap-2 min-w-0">
+                          {done ? (
+                            <CheckCircle2 className="w-3.5 h-3.5 text-[var(--accent-teal)] shrink-0 mt-0.5" />
+                          ) : inProg ? (
+                            <span
+                              className="w-3.5 h-3.5 rounded-full border-2 border-[var(--accent-amber)] flex items-center justify-center shrink-0 mt-0.5"
+                              title={`อ่านไปแล้ว ${pct}%`}
+                            >
+                              <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-amber)]" />
+                            </span>
+                          ) : (
+                            <Circle className="w-3.5 h-3.5 opacity-40 shrink-0 mt-0.5" />
+                          )}
+                          <span className="leading-snug">
+                            <span className="font-mono mr-1">{m.code}</span>
+                            {m.title}
+                          </span>
                         </span>
+                        {bookmarked && (
+                          <Bookmark className="w-3 h-3 text-[var(--accent-amber)] fill-[var(--accent-amber)] shrink-0 mt-0.5" />
+                        )}
                       </button>
                     );
                   })}
@@ -297,18 +398,35 @@ export const LessonView: React.FC<LessonViewProps> = ({
               </span>
             </div>
 
-            <button
-              type="button"
-              onClick={() => onToggleComplete(module.id)}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer ${
-                isCompleted
-                  ? 'bg-[var(--accent-teal)] text-white border-[var(--accent-teal)]'
-                  : 'bg-[var(--bg-canvas)] text-[var(--text-secondary)] border-[var(--border-strong)] hover:text-[var(--text-primary)]'
-              }`}
-            >
-              <CheckCircle2 className="w-3.5 h-3.5" />
-              {isCompleted ? 'เรียนจบบทนี้แล้ว' : 'ทำเครื่องหมายว่าเรียนจบ'}
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => onToggleBookmark(module.id)}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer ${
+                  isBookmarked
+                    ? 'bg-[var(--accent-amber-soft)] text-[var(--accent-amber)] border-[var(--accent-amber)]'
+                    : 'bg-[var(--bg-canvas)] text-[var(--text-secondary)] border-[var(--border-strong)] hover:text-[var(--text-primary)]'
+                }`}
+              >
+                <Bookmark
+                  className={`w-3.5 h-3.5 ${isBookmarked ? 'fill-[var(--accent-amber)]' : ''}`}
+                />
+                {isBookmarked ? 'บุ๊กมาร์กแล้ว' : 'บุ๊กมาร์ก'}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onToggleComplete(module.id)}
+                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer ${
+                  isCompleted
+                    ? 'bg-[var(--accent-teal)] text-white border-[var(--accent-teal)]'
+                    : 'bg-[var(--bg-canvas)] text-[var(--text-secondary)] border-[var(--border-strong)] hover:text-[var(--text-primary)]'
+                }`}
+              >
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                {isCompleted ? 'เรียนจบบทนี้แล้ว' : 'ทำเครื่องหมายว่าเรียนจบ'}
+              </button>
+            </div>
           </div>
 
           <div className="space-y-2">
@@ -452,6 +570,7 @@ export const LessonView: React.FC<LessonViewProps> = ({
           )}
         </nav>
       </article>
-    </div>
+      </div>
+    </>
   );
 };
