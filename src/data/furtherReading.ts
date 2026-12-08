@@ -62,6 +62,20 @@ export const FURTHER_READING: Record<string, FurtherReadingItem[]> = {
       note: 'สอนเขียน micrograd และสร้างโมเดลภาษาตั้งแต่ศูนย์ด้วย Python',
     },
   ],
+  'mod-1-5': [
+    {
+      title: 'Scaling Laws for Neural Language Models',
+      source: 'Kaplan et al. (2020) · arXiv',
+      url: 'https://arxiv.org/abs/2001.08361',
+      note: 'งานวิจัยสำคัญที่ค้นพบความสัมพันธ์ระหว่างข้อมูล พลังคำนวณ และขนาดโมเดล',
+    },
+    {
+      title: 'ImageNet Classification with Deep Convolutional Neural Networks (AlexNet)',
+      source: 'Krizhevsky, Sutskever, Hinton (2012)',
+      url: 'https://papers.nips.cc/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html',
+      note: 'จุดเปลี่ยนทางประวัติศาสตร์ที่พิสูจน์พลังของ Deep Learning บน GPU',
+    },
+  ],
   'mod-2-1': [
     {
       title: 'Prompt Engineering Guide',
@@ -96,6 +110,14 @@ export const FURTHER_READING: Record<string, FurtherReadingItem[]> = {
       source: 'Anthropic Engineering',
       url: 'https://www.anthropic.com/engineering/building-effective-agents',
       note: 'บทความสำคัญที่แยกแยะว่างานไหนควรใช้ Workflow ธรรมดา และงานไหนควรใช้ Agent',
+    },
+  ],
+  'mod-2-4': [
+    {
+      title: 'Classification: Accuracy, Recall, Precision, and Related Metrics',
+      source: 'Google Machine Learning Crash Course',
+      url: 'https://developers.google.com/machine-learning/crash-course/classification/accuracy-precision-recall',
+      note: 'บทเรียนฟรีพร้อมภาพประกอบที่อธิบายกับดัก Accuracy และ Precision/Recall ได้ชัดเจนมาก',
     },
   ],
   'mod-3-1': [
@@ -236,6 +258,20 @@ export const FURTHER_READING: Record<string, FurtherReadingItem[]> = {
       note: 'กรอบคิดการสร้างแอป AI ระดับองค์กร การประเมินต้นทุน และการเลือกสถาปัตยกรรม',
     },
   ],
+  'mod-5-4': [
+    {
+      title: 'Typhoon — Open Thai Large Language Models',
+      source: 'SCB 10X',
+      url: 'https://opentyphoon.ai/',
+      note: 'โครงการพัฒนาและเผยแพร่โมเดลภาษาไทย Open-Weights พร้อมบทความเทคนิคภาษาไทย',
+    },
+    {
+      title: 'สำนักงานคณะกรรมการคุ้มครองข้อมูลส่วนบุคคล (สคส. / PDPC Thailand)',
+      source: 'PDPC Thailand',
+      url: 'https://www.pdpc.or.th/',
+      note: 'แนวปฏิบัติและข้อกฎหมาย PDPA ฉบับทางการของประเทศไทย',
+    },
+  ],
   'mod-6-1': [
     {
       title: 'Survey of Hallucination in Natural Language Generation',
@@ -270,6 +306,20 @@ export const FURTHER_READING: Record<string, FurtherReadingItem[]> = {
       source: 'NIST',
       url: 'https://www.nist.gov/itl/ai-risk-management-framework',
       note: 'กรอบบริหารความเสี่ยง AI ที่องค์กรทั่วโลกใช้อ้างอิง',
+    },
+  ],
+  'mod-6-4': [
+    {
+      title: 'Concrete Problems in AI Safety',
+      source: 'Amodei et al. (2016) · arXiv',
+      url: 'https://arxiv.org/abs/1606.06565',
+      note: 'บทความรากฐานเรื่อง Specification Gaming และปัญหาความปลอดภัยเชิงปฏิบัติของ AI',
+    },
+    {
+      title: 'Mapping the Mind of a Large Language Model (Interpretability)',
+      source: 'Anthropic Research',
+      url: 'https://www.anthropic.com/research/mapping-mind-language-model',
+      note: 'งานวิจัยการส่องดูแนวคิดที่ซ่อนอยู่ภายในโครงข่ายประสาทเทียมของโมเดลภาษา',
     },
   ],
 };

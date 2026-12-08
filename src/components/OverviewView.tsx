@@ -391,7 +391,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
 
                 <div
                   className={`grid grid-cols-1 ${
-                    modules.length === 4 ? 'md:grid-cols-2 lg:grid-cols-4' : 'md:grid-cols-3'
+                    modules.length === 4 ? 'md:grid-cols-2 lg:grid-cols-4' : 'md:grid-cols-2 lg:grid-cols-3'
                   } gap-4`}
                 >
                   {modules.map((mod) => {

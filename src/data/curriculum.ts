@@ -6,6 +6,7 @@ import { TRACK_4_MODULES } from './modulesTrack4';
 import { TRACK_5_MODULES } from './modulesTrack5';
 import { TRACK_6_MODULES } from './modulesTrack6';
 import { MODULE_1_4, MODULE_3_5 } from './modulesExtra';
+import { MODULE_1_5, MODULE_2_4, MODULE_5_4, MODULE_6_4 } from './modulesExtra2';
 import { LessonModule } from './types';
 
 export { LEARNING_TRACKS };
@@ -13,12 +14,16 @@ export { LEARNING_TRACKS };
 export const ALL_MODULES: LessonModule[] = [
   ...TRACK_1_MODULES,
   MODULE_1_4,
+  MODULE_1_5,
   ...TRACK_2_MODULES,
+  MODULE_2_4,
   ...TRACK_3_MODULES,
   MODULE_3_5,
   ...TRACK_4_MODULES,
   ...TRACK_5_MODULES,
+  MODULE_5_4,
   ...TRACK_6_MODULES,
+  MODULE_6_4,
 ];
 
 export function getModulesByTrack(trackId: string): LessonModule[] {
